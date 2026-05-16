@@ -4,7 +4,7 @@ Overlay node framework for [Runar](https://github.com/icellan/runar) stateful sm
 
 Provides the generic plumbing every Runar overlay node needs: SSE hub, signed-broadcast envelope verification, a topic-manager factory, an abstract lookup-service base class, and a unified regtest+production server bootstrap on top of `@bsv/overlay-express`.
 
-> **Status:** `0.1.0`. The API may evolve. Currently the canonical home for `signEnvelope`/`verifyEnvelope`/`pubkeyToPKH`/`estimateFeeForArtifact` until the Runar SDK adopts them (see the spec doc in `runar-tic-tac-toe`).
+> **Status:** `0.2.0`. The API may evolve. As of this release, `signEnvelope`/`verifyEnvelope`/`canonicalJson`/`pubkeyToPKH`/`estimateFeeForArtifact` are thin re-exports from `runar-sdk` — the SDK is now the canonical home. Importing them from `runar-overlay-express` / `runar-overlay-express/client` continues to work.
 
 ## Install
 
@@ -108,7 +108,7 @@ await fetch(`${OVERLAY_URL}/api/games/${roomId}/broadcast`, {
 - `pubkeyToPKH(pubkeyHex)` → 40-char hex
 - `estimateFeeForArtifact(artifact, opts?)` → satoshis
 
-These five helpers are interim residents here until the Runar SDK adopts them. Once they ship in `runar-sdk`, `runar-overlay-express` will re-export from there with no signature change.
+These five helpers are re-exported from `runar-sdk` (canonical home). The signatures are unchanged.
 
 ## License
 

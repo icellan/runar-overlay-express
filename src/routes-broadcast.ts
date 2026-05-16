@@ -1,6 +1,6 @@
 import type { Express, Request, Response } from 'express';
 import type { SSEHub } from './sse-hub.js';
-import { verifyEnvelope, type VerifyEnvelopeReason } from './envelope.js';
+import { verifyEnvelope, type SignedEnvelope, type VerifyEnvelopeReason } from './envelope.js';
 import type { StorageInterface, StorageRecord } from './storage.js';
 
 export interface BroadcastRouteOpts<TState = Record<string, unknown>> {
@@ -56,25 +56,27 @@ export function mountBroadcastRoute<TState = Record<string, unknown>>(
       return res.status(404).json({ error: 'room not found' });
     }
 
+    const envelope = req.body as SignedEnvelope;
     const result = verifyEnvelope({
-      envelope: req.body,
+      envelope,
       expectedKeys: allowed,
       clockSkewMs: opts.clockSkewMs,
     });
 
     if (!result.ok) {
-      return res.status(REASON_STATUS[result.reason] ?? 400).json({ error: result.reason });
+      return res.status(REASON_STATUS[result.reason!] ?? 400).json({ error: result.reason });
     }
 
-    if (result.data.roomId !== undefined && result.data.roomId !== roomId) {
+    const data = result.data!;
+    if (data.roomId !== undefined && data.roomId !== roomId) {
       return res.status(400).json({ error: 'roomId mismatch' });
     }
 
     let state: TState;
     try {
       state = opts.parseState
-        ? opts.parseState(result.data, roomId)
-        : (result.data as unknown as TState);
+        ? opts.parseState(data, roomId)
+        : (data as unknown as TState);
     } catch (err) {
       const message = err instanceof Error ? err.message : 'invalid state';
       return res.status(400).json({ error: message });
@@ -83,7 +85,7 @@ export function mountBroadcastRoute<TState = Record<string, unknown>>(
     opts.hub.broadcast(roomId, state as unknown as object);
 
     const sink = opts.onBroadcast
-      ? () => opts.onBroadcast!(state, roomId, result.pubkey)
+      ? () => opts.onBroadcast!(state, roomId, envelope.pubkey)
       : opts.storage
         ? () => opts.storage!.upsert(state as TState & StorageRecord)
         : null;
