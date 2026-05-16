@@ -4,7 +4,7 @@ Overlay node framework for [Runar](https://github.com/icellan/runar) stateful sm
 
 Provides the generic plumbing every Runar overlay node needs: SSE hub, signed-broadcast envelope verification, a topic-manager factory, an abstract lookup-service base class, and a unified regtest+production server bootstrap on top of `@bsv/overlay-express`.
 
-> **Status:** `0.2.0`. The API may evolve. As of this release, `signEnvelope`/`verifyEnvelope`/`canonicalJson`/`pubkeyToPKH`/`estimateFeeForArtifact` are thin re-exports from `runar-sdk` — the SDK is now the canonical home. Importing them from `runar-overlay-express` / `runar-overlay-express/client` continues to work.
+> **Status:** `0.3.1`. The API may evolve. As of `0.2.0`, `signEnvelope`/`verifyEnvelope`/`canonicalJson`/`pubkeyToPKH`/`estimateFeeForArtifact` are thin re-exports from `runar-sdk` — the SDK is now the canonical home. Importing them from `runar-overlay-express` / `runar-overlay-express/client` continues to work.
 
 ## Install
 
@@ -109,6 +109,15 @@ await fetch(`${OVERLAY_URL}/api/games/${roomId}/broadcast`, {
 - `estimateFeeForArtifact(artifact, opts?)` → satoshis
 
 These five helpers are re-exported from `runar-sdk` (canonical home). The signatures are unchanged.
+
+## Tests
+
+```bash
+pnpm test            # unit + export tests (no external deps)
+pnpm run test:regtest  # regtest e2e smoke test against a Counter fixture
+```
+
+`test:regtest` spins up an in-process overlay via `startRegtestEnv`, deploys a stateful Counter contract against a regtest BSV node, submits the deploy and increment txs via `/dev/submit`, and asserts the lookup service indexed the new state. The suite skips silently when the regtest node or MongoDB is unreachable.
 
 ## License
 
