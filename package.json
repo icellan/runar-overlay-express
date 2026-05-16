@@ -1,6 +1,6 @@
 {
   "name": "runar-overlay-express",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "description": "Overlay node framework for Runar stateful smart contracts. Provides SSE hub, topic manager, lookup service base class, broadcast envelope verification, and a unified regtest/production server bootstrap on top of @bsv/overlay-express.",
   "license": "MIT",

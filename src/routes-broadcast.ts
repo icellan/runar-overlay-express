@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from 'express';
 import type { SSEHub } from './sse-hub.js';
 import { verifyEnvelope, type VerifyEnvelopeReason } from './envelope.js';
+import type { StorageInterface, StorageRecord } from './storage.js';
 
 export interface BroadcastRouteOpts<TState = Record<string, unknown>> {
   /** Express path. The first param of the path is treated as the roomId. */
@@ -18,7 +19,15 @@ export interface BroadcastRouteOpts<TState = Record<string, unknown>> {
    * return the parsed state, or throw to reject with 400.
    */
   parseState?: (payload: Record<string, unknown>, roomId: string) => TState;
-  /** Optional sink for persisting state alongside the SSE broadcast. */
+  /**
+   * Optional storage. When provided and `onBroadcast` is not set, the parsed
+   * state is auto-persisted via `storage.upsert(state)` after broadcasting.
+   */
+  storage?: StorageInterface<TState & StorageRecord>;
+  /**
+   * Optional sink for persisting state alongside the SSE broadcast. Overrides
+   * the default `storage.upsert` behavior when both are provided.
+   */
   onBroadcast?: (state: TState, roomId: string, pubkey: string) => Promise<void> | void;
   /** Optional clock skew override (ms). Default 5000. */
   clockSkewMs?: number;
@@ -73,9 +82,15 @@ export function mountBroadcastRoute<TState = Record<string, unknown>>(
 
     opts.hub.broadcast(roomId, state as unknown as object);
 
-    if (opts.onBroadcast) {
+    const sink = opts.onBroadcast
+      ? () => opts.onBroadcast!(state, roomId, result.pubkey)
+      : opts.storage
+        ? () => opts.storage!.upsert(state as TState & StorageRecord)
+        : null;
+
+    if (sink) {
       try {
-        await opts.onBroadcast(state, roomId, result.pubkey);
+        await sink();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         console.warn('[runar-overlay-express] broadcast persist failed:', msg);
