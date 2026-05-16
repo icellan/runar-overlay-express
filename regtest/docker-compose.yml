@@ -1,0 +1,17 @@
+services:
+  mongo:
+    image: mongo:7
+    ports:
+      - "27017:27017"
+    volumes:
+      - runar-overlay-mongo-data:/data/db
+    mem_limit: 256m
+    networks:
+      - runar-overlay-dev
+
+networks:
+  runar-overlay-dev:
+    driver: bridge
+
+volumes:
+  runar-overlay-mongo-data:

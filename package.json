@@ -1,6 +1,6 @@
 {
   "name": "runar-overlay-express",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "type": "module",
   "description": "Overlay node framework for Runar stateful smart contracts. Provides SSE hub, topic manager, lookup service base class, broadcast envelope verification, and a unified regtest/production server bootstrap on top of @bsv/overlay-express.",
   "license": "MIT",
@@ -8,7 +8,7 @@
     "type": "git",
     "url": "https://github.com/icellan/runar-overlay-express"
   },
-  "files": ["dist", "LICENSE", "README.md"],
+  "files": ["dist", "regtest", "LICENSE", "README.md"],
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -22,7 +22,14 @@
       "types": "./dist/client.d.ts",
       "import": "./dist/client.js",
       "require": "./dist/client.cjs"
-    }
+    },
+    "./regtest": {
+      "types": "./dist/regtest/index.d.ts",
+      "import": "./dist/regtest/index.js",
+      "require": "./dist/regtest/index.cjs"
+    },
+    "./regtest/docker-compose.yml": "./regtest/docker-compose.yml",
+    "./regtest/start.sh": "./regtest/start.sh"
   },
   "scripts": {
     "build": "tsup",
@@ -36,7 +43,9 @@
     "@bsv/overlay-express": "^2.1.1",
     "express": "^4.19.0",
     "mongodb": "^6.0.0",
-    "runar-sdk": "file:../runar/packages/runar-sdk"
+    "runar-sdk": "file:../runar/packages/runar-sdk",
+    "runar-compiler": "file:../runar/packages/runar-compiler",
+    "runar-ir-schema": "file:../runar/packages/runar-ir-schema"
   },
   "devDependencies": {
     "@types/express": "^4.17.21",
